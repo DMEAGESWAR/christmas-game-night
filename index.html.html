@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Game Night – Bible Challenge</title>
+<style>
+:root{--bg1:#0a1633;--bg2:#0d2b22;--gold:#f5c542;--red:#d62839;--txt:#fff;--mut:#b9c4d8;--card:rgba(255,255,255,.07);--bd:rgba(245,197,66,.35);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--bg1),var(--bg2));color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:18px}
+h1,h2,h3,.serif{font-family:Georgia,'Times New Roman',serif}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.sf{position:absolute;top:-20px;color:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.lights{position:fixed;top:0;left:0;right:0;height:14px;display:flex;justify-content:space-around;z-index:5;pointer-events:none}
+.lights i{width:10px;height:14px;border-radius:50%;animation:tw 1.6s infinite}
+@keyframes tw{50%{opacity:.25}}
+#app{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:28px 16px 60px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;color:#fff;background:rgba(255,255,255,.14);transition:.2s}
+button:hover:not(:disabled){transform:translateY(-2px);background:rgba(255,255,255,.24)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btn{background:linear-gradient(135deg,var(--red),#a4161a);font-weight:800;letter-spacing:.06em;box-shadow:0 6px 24px rgba(214,40,57,.45)}
+.big{font-size:clamp(22px,3vw,34px);padding:18px 38px;border-radius:16px}
+.gold{background:linear-gradient(135deg,#ffe08a,var(--gold),#c8962b);color:#2b1d00;font-weight:800}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px;backdrop-filter:blur(6px)}
+.c{text-align:center}
+.title{font-size:clamp(34px,8vw,88px);color:var(--gold);margin:.2em 0;letter-spacing:.04em;text-shadow:0 0 30px rgba(245,197,66,.5)}
+.sub{font-size:clamp(22px,4vw,44px);color:#fff}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.team{border-top:8px solid var(--tc);position:relative}
+.team input{width:100%;font:inherit;font-size:22px;font-weight:700;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;padding:8px 10px}
+.score{font-size:54px;font-weight:800;color:var(--gold)}
+.pos{position:absolute;top:10px;right:12px;background:var(--tc);border-radius:99px;padding:2px 12px;font-weight:800}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-top:18px}
+.num{aspect-ratio:1/1.1;font-size:clamp(44px,6vw,72px);font-family:Georgia,serif;font-weight:800;color:var(--gold);background:radial-gradient(circle at 30% 20%,#1f4b9a,#0b1f4d);border:3px solid var(--gold);border-radius:18px;box-shadow:0 0 22px rgba(245,197,66,.3)}
+.num:hover:not(:disabled){transform:scale(1.06) rotate(-1.5deg)}
+.num.used{background:#222;border-color:#555;color:#666;box-shadow:none;text-decoration:line-through;opacity:.6}
+.ov{position:fixed;inset:0;background:rgba(3,8,20,.88);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.modal{max-width:560px;width:100%}
+.flipwrap{perspective:1200px;max-width:640px;width:100%}
+.flipcard{animation:flip 1s ease forwards;transform-style:preserve-3d;background:linear-gradient(160deg,#143a2c,#0b1f4d);border:3px solid var(--gold);border-radius:24px;padding:30px;text-align:center}
+@keyframes flip{from{transform:rotateY(180deg) scale(.6);opacity:0}to{transform:rotateY(0) scale(1);opacity:1}}
+.pill{display:inline-block;padding:8px 14px;border-radius:99px;border:2px solid var(--tc);margin:3px;background:rgba(0,0,0,.25)}
+.pill.on{background:var(--tc);font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+textarea,.cin{width:100%;font:inherit;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px}
+.hist{max-height:220px;overflow:auto;font-size:15px;color:var(--mut)}
+.hist div{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.board{position:relative}
+.lb{position:absolute;left:0;right:0;height:84px;display:flex;align-items:center;gap:14px;padding:0 20px;border-radius:18px;transition:top .8s cubic-bezier(.3,1.2,.4,1);border:2px solid var(--rc);background:rgba(255,255,255,.08);font-size:clamp(20px,3vw,34px)}
+.lb b{margin-left:auto;font-size:1.3em;color:var(--rc)}
+.medal{width:52px;height:52px;border-radius:50%;background:var(--rc);color:#1a1200;display:flex;align-items:center;justify-content:center;font-weight:800}
+.win{font-size:clamp(40px,9vw,110px);color:var(--gold);animation:pop 1s ease,glow 2s infinite alternate;text-shadow:0 0 40px var(--gold)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes glow{to{text-shadow:0 0 90px #fff}}
+.count{font-size:min(40vw,320px);color:var(--gold);animation:pop .9s ease infinite}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:60}
+.ans{border:2px dashed var(--gold);border-radius:14px;padding:14px;font-size:28px;color:var(--gold)}
+@media(max-width:600px){body{font-size:16px}}
+@media print{.nav{display:none}}
+</style></head><body>
+<div id="snow"></div><div class="lights" id="lights"></div><div id="app"></div><canvas id="cf"></canvas>
+<script>
+const KEY='cgn_bible_v1';
+const CATS=[
+["Bible Picture Puzzle","🧩","Show the picture clues. The team guesses the Bible word, person or event."],
+["Pick a Chit – Bible Challenge","🎟️","A team member picks a chit and completes the challenge written on it."],
+["Guess the Christmas Carol","🎵","Hum or play a tune. The team names the Christmas carol."],
+["Unscramble the Bible Word","🔤","Unscramble the jumbled letters to find the Bible word before time runs out."],
+["Which One Doesn’t Belong?","🤔","Read four items. The team spots the odd one out and explains why."],
+["Bible True or False","✅","Read each statement. The team answers True or False."],
+["Complete the Bible Verse","📖","Read the start of a verse. The team completes it."],
+["Pass the Parcel – Bible Edition","🎁","Pass the parcel while music plays. When it stops, the holder answers a Bible question."],
+["Mystery Object","🎭","Describe the hidden object with clues. The team guesses its Bible connection."],
+["Find the Bible Verse","🔎","Call out a reference. The first player to find it and read it aloud wins."],
+["Who Am I? – Bible Edition","🕵️","Give clues about a Bible character one by one. Fewer clues used means more points."],
+["Christmas Bible Quiz","🎄","Rapid quiz about the birth of Jesus and the Christmas story."]];
+const COL=['#ef4444','#3b82f6','#22c55e','#f59e0b','#a855f7','#06b6d4','#ec4899','#84cc16','#f97316','#14b8a6','#eab308','#8b5cf6'];
+const CQ=[['Which Roman emperor ordered the census that sent Joseph and Mary to Bethlehem?','Caesar Augustus','Luke 2:1'],['Who was governor of Syria when this first census took place?','Quirinius','Luke 2:2'],['Which angel appeared to Zechariah in the temple to announce the birth of John?','Gabriel','Luke 1:11–19'],['How many months pregnant was Elizabeth when the angel visited Mary?','Six months','Luke 1:26'],['What did the baby in Elizabeth’s womb do when Mary greeted her?','He leaped for joy','Luke 1:41–44'],['What name did the angel tell Joseph to give Mary’s child, and why?','Jesus – because he will save his people from their sins','Matthew 1:21'],['Which prophet said a virgin would conceive and bear a son called Immanuel?','Isaiah','Isaiah 7:14'],['Which prophet named Bethlehem as the birthplace of the ruler of Israel?','Micah','Micah 5:2'],['What sign did the angel give the shepherds to find the baby?','A baby wrapped in swaddling cloths, lying in a manger','Luke 2:12'],['Which king ordered the killing of all boys in Bethlehem aged two and under?','Herod','Matthew 2:16'],['Name the three gifts the wise men brought to Jesus.','Gold, frankincense and myrrh','Matthew 2:11'],['Who was the devout man in the temple who took baby Jesus in his arms and blessed God?','Simeon','Luke 2:25–32'],['Which elderly prophetess, daughter of Phanuel, spoke about Jesus in the temple?','Anna','Luke 2:36–38'],['To which country did Joseph take his family to escape Herod?','Egypt','Matthew 2:13–14'],['In which town did the family settle after returning from Egypt?','Nazareth','Matthew 2:22–23'],['On which day after his birth was Jesus named?','The eighth day','Luke 2:21'],['Who was Mary’s relative, married to the priest Zechariah?','Elizabeth','Luke 1:5, 36'],['Name any two of Isaiah’s titles for the promised child.','Wonderful Counselor, Mighty God, Everlasting Father, Prince of Peace','Isaiah 9:6'],['How old was Jesus when he stayed behind in the temple to talk with the teachers?','Twelve years old','Luke 2:41–46'],['What question did the wise men ask when they arrived in Jerusalem?','“Where is he who has been born king of the Jews?”','Matthew 2:2'],['What did Mary do with all the things the shepherds said about her child?','She treasured them and pondered them in her heart','Luke 2:19'],['How did the wise men return home, and why?','By another route, after being warned in a dream','Matthew 2:12']];
+function newChit(){return{bank:CQ.map((x,i)=>({id:i+1,q:x[0],a:x[1],r:x[2]})),nid:100,usedQ:[],cur:null,ans:false,scored:false,res:''}}
+const JB=[659,659,659,0,659,659,659,0,659,784,523,587,659,0,0,0,698,698,698,698,698,659,659,659,659,587,587,659,587,784,0,0];
+function tone(f){try{const a=U.ac,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.2);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.22)}catch(e){}}
+function startMusic(){const C=S.chit;if(U.mi||!C.bank.some(x=>!C.usedQ.includes(x.id)))return;try{U.ac=U.ac||new (window.AudioContext||window.webkitAudioContext)();U.ac.resume()}catch(e){}let s=0;U.mi=setInterval(()=>{const f=JB[s++%JB.length];if(f)tone(f)},230);U.music=true}
+function stopMusicQuiet(){clearInterval(U.mi);U.mi=null;U.music=false}
+function killT(){clearInterval(U.ti);U.ti=null;U.tl=null}
+function stopMusic(){if(!U.music)return;stopMusicQuiet();const C=S.chit,av=C.bank.filter(x=>!C.usedQ.includes(x.id));if(!av.length){render();return}U.drum=true;render();setTimeout(()=>{U.drum=false;const C=S.chit,q=av[Math.floor(Math.random()*av.length)];if(C.usedQ.includes(q.id)){render();return}C.usedQ.push(q.id);C.cur=q.id;C.ans=false;C.scored=false;C.res='';U.fresh=true;save();render()},2000)}
+function startTimer(n,l){killT();U.tl=n;U.tlab=l;U.ti=setInterval(()=>{U.tl--;const e=$('#tm');if(e)e.textContent=U.tl>0?U.tl:'⏰';if(U.tl<=0){clearInterval(U.ti);U.ti=null;tone(440)}},1000);render()}
+function chitScore(p){const C=S.chit;if(C.scored||C.cur==null)return;C.scored=true;C.res=S.teams[S.active].name+': '+(p===15?'Correct independently +15':p===10?'Correct with team help +10':'Incorrect 0');if(p){const pc=S.current;S.current=2;addScore(S.active,p);S.current=pc;save()}else{save();render()}}
+function chit(){const C=S.chit,Q=C.bank.find(x=>x.id===C.cur),t=S.teams[S.active],fr=U.fresh,fa=U.freshA,left=C.bank.filter(x=>!C.usedQ.includes(x.id)).length;U.fresh=U.freshA=false;
+const head=`${nav()}<div class='card c'><h2 class='title' style='font-size:clamp(28px,5vw,60px);margin:0'>🎁 PICK A CHIT</h2><div class='row' style='justify-content:center;margin:10px 0'>${S.teams.map((x,i)=>`<button class='pill ${i===S.active?'on':''}' style='--tc:${COL[i]}' data-a='team:${i}'>${esc(x.name)} · ${x.score}</button>`).join('')}</div><div style='font-size:1.2em'>Now playing: <b style='color:${COL[S.active]}'>${esc(t.name)}</b> · Score <b style='color:var(--gold)'>${t.score}</b></div></div>`;
+let mid;
+if(U.drum)mid=`<div class='card c' style='margin-top:16px'><div class='count' style='font-size:110px'>🥁</div><h2 class='serif title' style='font-size:clamp(26px,5vw,56px)'>The parcel has stopped…</h2><div style='color:var(--mut)'>Drawing a chit</div></div>`;
+else if(!Q)mid=`<div class='card c' style='margin-top:16px'><div style='font-size:70px'>🎁</div><h2 class='serif'>${U.music?'♪ Music is playing… pass the parcel!':'Ready to pass the parcel?'}</h2><div class='row' style='justify-content:center'><button class='gold big' data-a='cm1' ${U.music||!left?'disabled':''}>▶ START MUSIC</button><button class='btn big' data-a='cm0' ${U.music?'':'disabled'}>⏹ STOP MUSIC</button></div><p style='color:var(--mut)'>${left} of ${C.bank.length} questions remaining</p>${left?'':`<button data-a='creshuf'>♻ All questions used – make them available again</button>`}</div>`;
+else mid=`<div class='flipwrap' style='max-width:none;margin-top:16px'><div class='flipcard' style='${fr?'':'animation:none;'}'><div style='color:var(--mut)'>CHIT QUESTION</div><h2 class='serif' style='font-size:clamp(28px,5vw,64px);margin:14px 0;color:#fff'>${esc(Q.q)}</h2><div id='tlab' style='color:var(--mut)'>${U.tl!=null?esc(U.tlab):''}</div><div id='tm' class='count' style='font-size:min(24vw,150px);animation:none;min-height:1.1em'>${U.tl>0?U.tl:(U.tl===0?'⏰':'')}</div><div class='row' style='justify-content:center'><button class='gold' data-a='t5'>⏱ 5s THINKING</button><button class='gold' data-a='t10'>🤝 +10s TEAM HELP</button>${C.ans?'':`<button class='btn' data-a='cans'>👁 REVEAL ANSWER</button>`}</div>${C.ans?`<div class='ans' style='margin-top:14px;font-size:clamp(26px,4vw,48px);${fa?'animation:pop .8s ease':''}'>✔ ${esc(Q.a)}<div style='font-size:.5em;color:#fff'>📖 ${esc(Q.r)}</div></div>`:''}<div class='row' style='justify-content:center;margin-top:16px'><button class='gold' data-a='cs:15' ${C.scored?'disabled':''}>✅ Correct independently (+15)</button><button class='gold' data-a='cs:10' ${C.scored?'disabled':''}>🤝 Correct with team help (+10)</button><button class='btn' data-a='cs:0' ${C.scored?'disabled':''}>❌ Incorrect (0)</button></div>${C.scored?`<div style='margin-top:14px;color:var(--gold)'>Scored — ${esc(C.res)}</div><div class='row' style='justify-content:center;margin-top:8px'><button class='gold big' data-a='cnext'>NEXT CHIT ▶</button><button data-a='cre'>↩ Re-open scoring</button></div>`:''}</div></div>`;
+return head+mid+`<div class='row' style='justify-content:center;margin-top:18px'><button data-a='cq'>🛠 Manage Questions</button><button class='gold' data-a='cfin'>🏁 FINISH PICK A CHIT</button></div>`}
+const init=()=>({teams:['Team Alpha','Team Beta','Team Gamma','Team Delta'].map(n=>({name:n,score:0})),cats:CATS.map(c=>c.slice()),chit:newChit(),used:[],current:null,active:0,history:[],finished:false,revealed:false,view:'welcome',started:false,qa:{q:'',a:'',showA:false}});
+let S;try{S=Object.assign(init(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=init()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let U={modal:null,count:0,fire:false,prev:null,csv:''};
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ranks=()=>S.teams.map(t=>1+S.teams.filter(o=>o.score>t.score).length);
+const order=()=>S.teams.map((t,i)=>i).sort((a,b)=>S.teams[b].score-S.teams[a].score||a-b);
+const RC={1:'#f5c542',2:'#c0c7d1',3:'#cd7f32',4:'#7b8794',5:'#7b8794',6:'#7b8794',7:'#7b8794',8:'#7b8794',9:'#7b8794',10:'#7b8794',11:'#7b8794',12:'#7b8794'};
+// decorations
+$('#snow').innerHTML=Array.from({length:34},()=>`<span class="sf" style="left:${Math.random()*100}vw;font-size:${10+Math.random()*16}px;animation-duration:${8+Math.random()*12}s;animation-delay:-${Math.random()*14}s">${Math.random()<.2?'✦':'❄'}</span>`).join('');
+$('#lights').innerHTML=Array.from({length:30},(_,i)=>`<i style="background:${['#ef4444','#f5c542','#22c55e','#3b82f6'][i%4]};animation-delay:${i*.15}s"></i>`).join('');
+
+function addScore(t,p){if(!p||isNaN(p))return;S.teams[t].score+=p;S.history.unshift({team:t,name:S.teams[t].name,pts:p,ch:S.current,time:new Date().toLocaleTimeString()});save();render()}
+function undo(){const h=S.history.shift();if(!h)return;S.teams[h.team].score-=h.pts;save();render()}
+function nav(){const v=S.view;const b=(a,l,x='')=>`<button data-a="${a}" ${x}>${l}</button>`;
+return `<div class="nav">${b('go:dash','🏠 Dashboard')}${b('go:board','🏆 Leaderboard')}${S.used.includes(2)&&S.view!=='chit'?b('go:chit','🎁 Pick a Chit'):''}${b('edit','✏️ Edit Teams')}${b('cats','⚙️ Edit Challenges')}${b('undo','↩️ Undo Score',S.history.length?'':'disabled')}${b('askreset','🔄 Reset Event')}${b('askfinish','🏁 Finish Game',S.finished?'disabled':'')}</div>`}
+function scorePanel(){const t=S.teams[S.active];
+return `<div class="card"><h3 style="margin:0 0 8px">Score: <span style="color:${COL[S.active]}">${esc(t.name)}</span> — <span class="gold" style="background:none;color:var(--gold)">${t.score}</span></h3>
+<div class="row">${S.teams.map((x,i)=>`<button class="pill ${i===S.active?'on':''}" style="--tc:${COL[i]}" data-a="team:${i}">${esc(x.name)}</button>`).join('')}</div>
+<div class="row" style="margin:12px 0">${[5,10,15,20].map(p=>`<button class="gold" data-a="add:${p}">+${p}</button>`).join('')}</div>
+<div class="row"><input id="cv" class="cin" type="number" inputmode="numeric" placeholder="Custom points" style="max-width:180px"><button class="gold" data-a="cust:1">Add</button><button class="btn" data-a="cust:-1">Deduct</button></div>
+<h4 style="margin:14px 0 4px">Score history</h4><div class="hist">${S.history.length?S.history.map(h=>`<div>${esc(h.name)} <b style="color:${h.pts>0?'#4ade80':'#f87171'}">${h.pts>0?'+':''}${h.pts}</b> · Challenge ${h.ch||'–'} · ${h.time}</div>`).join(''):'No scores yet'}</div></div>`}
+function welcome(){return `<div class="c" style="padding-top:8vh"><div style="font-size:60px">🎄⭐🎄</div><h1 class="title">CHRISTMAS GAME NIGHT</h1><div class="sub serif">Bible Challenge</div><p style="max-width:640px;margin:24px auto;color:var(--mut);font-size:1.3em">Welcome, family and friends! Gather your team, open your hearts and get ready for an evening of joy, laughter and the true story of Christmas.</p><button class="btn big" data-a="start">▶ START GAME</button></div>`}
+function dash(){const r=ranks();
+return `${nav()}<h2 class="c title" style="font-size:clamp(28px,5vw,56px)">CHOOSE YOUR CHALLENGE</h2>
+<div class="grid4">${S.teams.map((t,i)=>`<div class="card team" style="--tc:${COL[i]}"><span class="pos">#${r[i]}</span><div style="color:var(--mut)">Team ${i+1}</div><input data-tn="${i}" value="${esc(t.name)}" maxlength="24" aria-label="Team ${i+1} name"><div class="score">${t.score}</div></div>`).join('')}</div>
+<p class="c" style="color:var(--mut)">Ask a team to choose a number, then tap it. ${S.used.length}/${S.cats.length} used.</p>
+<div class="nums">${S.cats.map((c,i)=>{const n=i+1,u=S.used.includes(n);return `<button class="num ${u?'used':''}" ${u?'disabled':''} data-a="pick:${n}">${n}${u?'<div style="font-size:14px;text-decoration:none">USED</div>':''}</button>`}).join('')}</div>
+${S.finished?`<div class="c" style="margin-top:20px"><button class="gold big" data-a="go:final">🏆 Back to Winner Screen</button></div>`:`<div class="c" style="margin-top:28px"><button class="gold big" data-a="askfinish">🏁 FINISH GAME</button></div>`}`}
+function challenge(){const n=S.current,c=S.cats[n-1];
+return `${nav()}<div class="card c"><div style="color:var(--mut)">Challenge #${n}</div><div style="font-size:60px">${c[1]}</div><h2 class="title" style="font-size:clamp(28px,5vw,60px)">${c[0]}</h2><p style="font-size:1.3em;max-width:760px;margin:0 auto">${c[2]}</p>
+<div style="margin:16px 0" class="row"><span style="margin:auto">Now playing: <b class="pill on" style="--tc:${COL[S.active]}">${esc(S.teams[S.active].name)}</b> · Score <b style="color:var(--gold)">${S.teams[S.active].score}</b></span></div>
+${S.started?'<div class="gold" style="display:inline-block;padding:14px 30px;border-radius:14px;font-size:28px">⏱ ROUND IN PROGRESS</div>':'<button class="btn big" data-a="round">START ROUND</button>'}
+<div class="row" style="margin-top:16px;justify-content:center"><button data-a="go:dash">⬅ Pick Next Challenge</button></div></div>
+<div style="margin:16px auto 0;max-width:760px">${scorePanel()}</div>`}
+function board(){const r=ranks(),o=order(),pos=i=>o.indexOf(i);
+return `${nav()}<h2 class="c title" style="font-size:clamp(30px,5vw,60px)">🏆 LEADERBOARD</h2><div class="board" style="height:${S.teams.length*96}px">${S.teams.map((t,i)=>`<div class="lb" data-t="${i}" data-pos="${pos(i)}" style="--rc:${RC[r[i]]};top:${(U.prev&&U.prev[i]!=null?U.prev[i]:pos(i))*96}px"><div class="medal">${r[i]}</div><span>${esc(t.name)}</span><b>${t.score}</b></div>`).join('')}</div><div style="margin-top:20px">${scorePanel()}</div>`}
+function result(){const mx=Math.max(...S.teams.map(t=>t.score)),w=S.teams.map((t,i)=>i).filter(i=>S.teams[i].score===mx),o=order(),r=ranks();return{w,o,r,tie:w.length>1,mx}}
+function final(){const R=result();
+const list=`<div style="max-width:620px;margin:20px auto">${R.o.map(i=>`<div class="card row" style="margin:8px 0;border-color:${RC[R.r[i]]}"><div class="medal" style="--rc:${RC[R.r[i]]}">${R.r[i]}</div><span style="font-size:1.4em">${esc(S.teams[i].name)}</span><b style="margin-left:auto;font-size:1.6em;color:var(--gold)">${S.teams[i].score}</b></div>`).join('')}</div>`;
+if(!S.revealed)return `${nav()}<div class="c" style="padding-top:8vh"><div style="font-size:80px">🥁</div><h1 class="title">THE SCORES ARE IN!</h1><p style="font-size:1.4em;color:var(--mut)">Final scores have been calculated. Are you ready?</p><button class="gold big" data-a="reveal">🎉 REVEAL WINNER</button></div>`;
+const head=R.tie?`<h1 class="win serif">IT’S A TIE!</h1><div class="sub serif">${R.w.map(i=>esc(S.teams[i].name)).join(' &amp; ')}</div><div style="font-size:clamp(36px,6vw,70px);color:var(--gold)" class="serif">${R.mx} points each</div>`:`<div style="font-size:70px">👑</div><h1 class="win serif">${esc(S.teams[R.w[0]].name)}</h1><div style="font-size:clamp(40px,7vw,90px);color:var(--gold)" class="serif">${R.mx} points</div>`;
+return `${nav()}<div class="c">${head}<h2 class="serif" style="color:#fff;font-size:clamp(22px,4vw,44px)">${R.tie?'CONGRATULATIONS TO OUR WINNING TEAMS!':'CONGRATULATIONS TO OUR WINNING TEAM!'}</h2>${list}<div class="row" style="justify-content:center"><button class="gold" data-a="csv">⬇ Export Scores (CSV)</button><button data-a="txt">⬇ Download Results</button><button data-a="again">🎆 Replay Confetti</button></div></div>`}
+function modal(){const m=U.modal;let b='';
+if(U.count)return `<div class="ov c"><div><div style="font-size:30px;color:var(--mut)">Calculating final scores…</div><div class="count serif">${U.count}</div></div></div>`;
+if(!m)return '';
+if(m.t==='confirm')b=`<div class="card modal c"><h2 class="serif">Reveal Challenge ${m.n}?</h2><p>The selected number will be revealed to everyone.</p><div class="row" style="justify-content:center"><button class="btn" data-a="reveal1">YES, REVEAL</button><button data-a="close">Cancel</button></div></div>`;
+if(m.t==='reveal'){const c=S.cats[m.n-1];b=`<div class="flipwrap"><div class="flipcard"><div style="color:var(--mut)">CHALLENGE #${m.n}</div><div style="font-size:70px">${c[1]}</div><h2 class="serif title" style="font-size:clamp(28px,5vw,56px)">${c[0]}</h2><p style="font-size:1.2em">${c[2]}</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn big" data-a="begin">START CHALLENGE</button><button data-a="close">⬅ Go Back</button></div><div style="color:var(--mut);margin-top:10px;font-size:14px">The number is only marked as used once you start.</div></div></div>`}
+if(m.t==='reset')b=`<div class="card modal c"><h2 class="serif">Reset the whole event?</h2><p>All scores, history and used numbers will be erased. This cannot be undone.</p><div class="row" style="justify-content:center"><button class="btn" data-a="doreset">YES, RESET</button><button data-a="close">Cancel</button></div></div>`;
+if(m.t==='finish')b=`<div class="card modal c"><h2 class="serif">Finish the game?</h2><p>${S.used.length<S.cats.length?`Only ${S.used.length} of ${S.cats.length} challenges have been played. `:''}Ready for the final countdown?</p><div class="row" style="justify-content:center"><button class="gold" data-a="dofinish">YES, FINISH</button><button data-a="close">Not yet</button></div></div>`;
+if(m.t==='edit')b=`<div class="card modal" style="margin:auto"><h2 class="serif c">Edit Teams (${S.teams.length})</h2>${S.teams.map((t,i)=>`<div class="row" style="margin:8px 0"><span style="color:var(--mut);min-width:64px">Team ${i+1}</span><input class="cin" style="flex:1;min-width:140px" data-tn="${i}" value="${esc(t.name)}" maxlength="24"><button class="btn" data-a="delteam:${i}" ${S.teams.length<3?'disabled':''}>${m.dt===i?'Sure? Delete':'🗑'}</button></div>`).join('')}<div class="row" style="justify-content:center;margin-top:12px"><button class="gold" data-a="addteam" ${S.teams.length>=12?'disabled':''}>＋ Add Team</button><button data-a="close">Done</button></div></div>`;
+if(m.t==='text')b=`<div class="card modal"><h3>Copy your results</h3><p style="color:var(--mut)">Downloading isn’t available here. Select and copy this text.</p><textarea rows="10" readonly>${esc(U.csv)}</textarea><div class="c" style="margin-top:10px"><button data-a="close">Close</button></div></div>`;
+if(m.t==='chitq')b=`<div class='card modal' style='max-width:820px;margin:auto'><h2 class='serif c'>Pick a Chit Questions (${S.chit.bank.length})</h2><p style='color:var(--mut)'>${S.chit.usedQ.length} used. Edit, add or delete questions.</p>${S.chit.bank.map((x,i)=>`<div class='card' style='margin:10px 0;padding:12px'><div class='row'><b style='color:var(--gold)'>${i+1}</b>${S.chit.usedQ.includes(x.id)?`<span class='pill' style='--tc:#777'>used</span>`:''}<button class='btn' style='margin-left:auto' data-a='delq:${x.id}'>${m.dq===x.id?'Sure? Delete':'🗑'}</button></div><textarea class='cin' rows='2' data-cq='${x.id}:q' style='margin-top:8px' placeholder='Question'>${esc(x.q)}</textarea><div class='row' style='margin-top:8px'><input class='cin' style='flex:2;min-width:160px' data-cq='${x.id}:a' value='${esc(x.a)}' placeholder='Answer'><input class='cin' style='flex:1;min-width:130px' data-cq='${x.id}:r' value='${esc(x.r)}' placeholder='Bible reference'></div></div>`).join('')}<div class='row' style='justify-content:center'><button class='gold' data-a='addq'>＋ Add Question</button><button data-a='creshuf'>♻ Make all available again</button><button data-a='close'>Done</button></div></div>`;
+if(m.t==='cats')b=`<div class="card modal" style="max-width:760px;margin:auto"><h2 class="serif c">Edit Challenges (${S.cats.length})</h2><p style="color:var(--mut)">Rename, change instructions, add or delete. Numbers follow the list order.</p>${S.cats.map((c,i)=>`<div class="card" style="margin:10px 0;padding:12px"><div class="row"><b style="color:var(--gold);font-size:1.4em;min-width:34px">${i+1}</b><input class="cin" style="width:64px;text-align:center" data-cn="${i}:1" value="${esc(c[1])}" maxlength="4" aria-label="Icon"><input class="cin" style="flex:1;min-width:160px" data-cn="${i}:0" value="${esc(c[0])}" maxlength="60" aria-label="Name">${S.used.includes(i+1)?'<span class="pill" style="--tc:#777">used</span>':''}<button class="btn" data-a="delcat:${i}" ${S.cats.length<2?'disabled':''}>${m.del===i?'Sure? Delete':'🗑'}</button></div><textarea class="cin" style="margin-top:8px" rows="2" data-cn="${i}:2" maxlength="300">${esc(c[2])}</textarea></div>`).join('')}<div class="row" style="justify-content:center"><button class="gold" data-a="addcat" ${S.cats.length>=30?'disabled':''}>＋ Add Challenge</button><button data-a="close">Done</button></div></div>`;
+return `<div class="ov">${b}</div>`}
+function render(){
+const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&ae.id!=='cv'&&ae.dataset.tn==null){}
+if(S.view==='final'&&!S.finished)S.view='dash';
+if(S.view==='challenge'&&(!S.current||!S.cats[S.current-1]))S.view='dash';
+const v=S.view;
+const o0=document.querySelector('.ov'),st=o0?o0.scrollTop:0;app.innerHTML=({welcome,dash,challenge,board,final,chit}[v]||dash)()+modal();const o1=document.querySelector('.ov');if(o1)o1.scrollTop=st;
+if(v==='board'){requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll('.lb').forEach(e=>e.style.top=(+e.dataset.pos*96)+'px')}));U.prev=order().reduce((a,t,p)=>(a[t]=p,a),{})}
+if(U.fire){U.fire=false;confetti()}
+}
+function csvText(){const R=result();let s='Rank,Team,Score\n';R.o.forEach(i=>s+=`${R.r[i]},"${S.teams[i].name.replace(/"/g,'""')}",${S.teams[i].score}\n`);
+s+='\nScore history\nTeam,Points,Challenge,Time\n';S.history.slice().reverse().forEach(h=>s+=`"${h.name.replace(/"/g,'""')}",${h.pts},${h.ch||''},${h.time}\n`);
+if(S.finished)s+='\n'+(R.tie?'Result,TIE between '+R.w.map(i=>S.teams[i].name).join(' & '):'Winner,'+S.teams[R.w[0]].name)+'\n';return s}
+function txtText(){const R=result();let s='CHRISTMAS GAME NIGHT – BIBLE CHALLENGE\nFINAL RESULTS\n\n';R.o.forEach(i=>s+=`${R.r[i]}. ${S.teams[i].name} – ${S.teams[i].score} points\n`);s+='\n'+(R.tie?'It’s a tie: '+R.w.map(i=>S.teams[i].name).join(' & '):'Winner: '+S.teams[R.w[0]].name)+'\n';return s}
+async function dl(name,text){try{const d=await (window.claude&&claude.use('downloads'));if(!d)throw 0;await d.save({filename:name,data:text})}catch(e){if(e&&e.code==='declined')return;U.csv=text;U.modal={t:'text'};render()}}
+function confetti(){const c=$('#cf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const P=Array.from({length:220},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,r:4+Math.random()*7,v:2+Math.random()*4,s:Math.random()*2-1,c:['#f5c542','#ef4444','#22c55e','#fff','#3b82f6'][Math.floor(Math.random()*5)]}));let f=0;
+(function t(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=p.s+Math.sin(p.y/30);x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r,p.r*1.6)});if(++f<420)requestAnimationFrame(t);else x.clearRect(0,0,c.width,c.height)})()}
+function doReset(){const kc=S.cats,kt=S.teams.map(t=>({name:t.name,score:0})),kb=S.chit.bank,kn=S.chit.nid;S=init();S.cats=kc;S.teams=kt;S.chit.bank=kb;S.chit.nid=kn;stopMusicQuiet();killT();U.modal=null;U.prev=null;save();render()}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const [a,p]=el.dataset.a.split(':');
+switch(a){
+case 'start':S.view='dash';break;
+case 'go':S.view=p;break;
+case 'edit':U.modal={t:'edit'};break;
+case 'cats':U.modal={t:'cats'};break;
+case 'cm1':startMusic();break;
+case 'cm0':stopMusic();return;
+case 'creshuf':S.chit.usedQ=[];break;
+case 't5':startTimer(5,'THINKING TIME');return;
+case 't10':startTimer(10,'TEAM HELP');return;
+case 'cans':S.chit.ans=true;U.freshA=true;break;
+case 'cs':chitScore(+p);return;
+case 'cnext':killT();S.chit.cur=null;S.chit.ans=false;S.chit.scored=false;S.chit.res='';break;
+case 'cre':S.chit.scored=false;break;
+case 'cq':U.modal={t:'chitq'};break;
+case 'cfin':killT();stopMusicQuiet();S.view='dash';break;
+case 'addq':S.chit.bank.push({id:S.chit.nid++,q:'New question',a:'Answer',r:'Reference'});break;
+case 'delq':{const id=+p;if(U.modal.dq!==id){U.modal.dq=id;break}S.chit.bank=S.chit.bank.filter(x=>x.id!==id);S.chit.usedQ=S.chit.usedQ.filter(x=>x!==id);if(S.chit.cur===id){S.chit.cur=null;S.chit.ans=false;S.chit.scored=false}U.modal.dq=null;break}
+case 'addteam':S.teams.push({name:'Team '+(S.teams.length+1),score:0});break;
+case 'delteam':{const i=+p;if(U.modal.dt!==i){U.modal.dt=i;break}S.teams.splice(i,1);S.history=S.history.filter(h=>h.team!==i).map(h=>({...h,team:h.team>i?h.team-1:h.team}));if(S.active===i)S.active=0;else if(S.active>i)S.active--;U.prev=null;U.modal.dt=null;break}
+case 'addcat':S.cats.push(['New Challenge','⭐','Describe the challenge instructions here.']);break;
+case 'delcat':{const i=+p;if(U.modal.del!==i){U.modal.del=i;break}const n=i+1;S.cats.splice(i,1);S.used=S.used.filter(x=>x!==n).map(x=>x>n?x-1:x);if(S.current===n)S.current=null;else if(S.current>n)S.current--;U.modal.del=null;break}
+case 'undo':undo();return;
+case 'pick':U.modal={t:'confirm',n:+p};break;
+case 'reveal1':U.modal={t:'reveal',n:U.modal.n};break;
+case 'begin':{const n=U.modal.n;if(!S.used.includes(n))S.used.push(n);S.current=n;S.started=false;S.qa={q:'',a:'',showA:false};S.view=n===2?'chit':'challenge';U.modal=null;break}
+case 'close':U.modal=null;break;
+case 'team':S.active=+p;break;
+case 'round':S.started=true;break;
+case 'ans':S.qa.showA=!S.qa.showA;break;
+case 'add':addScore(S.active,+p);return;
+case 'cust':{const v=parseInt($('#cv').value,10);if(!v||v<0)return;addScore(S.active,v*(+p));return}
+case 'askreset':U.modal={t:'reset'};break;
+case 'doreset':doReset();return;
+case 'askfinish':U.modal={t:'finish'};break;
+case 'dofinish':U.modal=null;U.count=3;render();const iv=setInterval(()=>{U.count--;if(U.count<=0){clearInterval(iv);U.count=0;S.finished=true;S.revealed=false;S.view='final';save()}render()},1000);return;
+case 'reveal':S.revealed=true;U.fire=true;break;
+case 'again':confetti();return;
+case 'csv':dl('christmas-game-night-scores.csv',csvText());return;
+case 'txt':dl('christmas-game-night-results.txt',txtText());return;
+}
+save();render()});
+document.addEventListener('change',e=>{const t=e.target;
+if(t.dataset.tn!=null){S.teams[+t.dataset.tn].name=t.value.trim()||('Team '+(+t.dataset.tn+1));save();render()}
+if(t.dataset.cq){const [id,f]=t.dataset.cq.split(':'),x=S.chit.bank.find(y=>y.id===+id);if(x){x[f]=t.value;save();render()}}
+if(t.dataset.cn){const [i,f]=t.dataset.cn.split(':');if(S.cats[+i]){S.cats[+i][+f]=t.value.trim()||(f==='0'?'Challenge '+(+i+1):'⭐');save();render()}}});
+render();
+</script></body></html>
